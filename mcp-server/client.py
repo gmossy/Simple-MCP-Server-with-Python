@@ -1,12 +1,15 @@
 # client.py
 import asyncio
+import sys
+from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 async def main():
+    server_path = Path(__file__).with_name("server.py").resolve()
     server_params = StdioServerParameters(
-        command="python",
-        args=["server.py"],
+        command=sys.executable,
+        args=[str(server_path)],
     )
 
     async with stdio_client(server_params) as (reader, writer):

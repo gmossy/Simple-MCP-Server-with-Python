@@ -71,6 +71,32 @@ You will also need to install the MCP Python SDK. You have two options:
 For more detailed installation instructions, please check the [MCP Python SDK documentation](https://pypi.org/project/mcp/).
 
 
+## Quickstart: Using uv with Python 3.12
+
+If you are using `uv`, here is a concise setup that pins Python 3.12 for this project and installs dependencies:
+
+```bash
+# From the repository root
+cd mcp-server
+
+# Ensure Python 3.12 is available to uv
+uv python install 3.12
+
+# Pin the project to Python 3.12 (optional but recommended)
+uv python pin 3.12
+
+# Install dependencies from pyproject/uv.lock
+uv sync
+
+# Run the client (which will start the stdio server under the hood)
+uv run python client.py
+```
+
+Notes:
+- The file `mcp-server/pyproject.toml` now requires `>=3.12`.
+- The file `mcp-server/.python-version` is set to `3.12` for local tooling.
+- Root `requirements.txt` aligns with `mcp[cli]>=1.13.1`. If you standardize on `uv`, you can ignore `requirements.txt`.
+
 ##   Setting Up Your Environment 
 
 This section details how to set up your development environment on Ubuntu 22.04 using Python 3.11, ensuring you have the correct Python version and the MCP Python SDK installed.
