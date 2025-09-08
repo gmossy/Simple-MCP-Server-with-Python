@@ -1,16 +1,55 @@
 # Building a Simple MCP Server in Python Using the MCP Python SDK
 
-The Model Context Protocol (MCP) is a standardized way to supply context to large language models (LLMs). Using the MCP Python SDK, you can build servers that expose data (resources), functionality (tools), and interaction templates (prompts) to LLM applications in a secure and modular fashion. In this tutorial, we’ll build a simple MCP server in Python step by step.
+## ℹ️ About This Project
 
+- **Author**: Greg Moss ([@gmossy](https://github.com/gmossy))
+- **Last Updated**: September 7, 2025
+- **Project Repository**: [Simple-MCP-Server-with-Python](https://github.com/gmossy/Simple-MCP-Server-with-Python)
 
-## Introduction
+> **Note**: This project is part of my learning journey with the Model Context Protocol (MCP) and Python server development. Feel free to contribute or provide feedback!
 
-The Model Context Protocol (MCP) standardizes the interface between applications and LLMs. With MCP, you can separate the concerns of providing context, executing code, and managing user interactions. The MCP Python SDK implements the full MCP specification, allowing you to:
-- **Expose Resources:** Deliver data to LLMs (similar to GET endpoints).
-- **Define Tools:** Provide functionality that performs actions or computations (like POST endpoints).
-- **Create Prompts:** Offer reusable, templated interactions.
+## ℹ️ Note for macOS Users
+> This guide is optimized for macOS. While the core MCP functionality works across platforms, some installation and setup steps may vary for other operating systems.
 
-##  MCP Primitives
+[![MCP Documentation](https://img.shields.io/badge/docs-MCP_Protocol-blue)](https://modelcontextprotocol.io)
+[![Python Version](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+## 📚 MCP Resources
+
+Before we begin, here are some valuable MCP resources:
+
+- [Official MCP Documentation](https://modelcontextprotocol.io) - Comprehensive guide to the Model Context Protocol
+- [MCP Python SDK Documentation](https://python.mcp.bot) - Python SDK reference and examples
+- [MCP GitHub Repository](https://github.com/modelcontextprotocol) - Official MCP organization on GitHub
+- [MCP Specification](https://github.com/modelcontextprotocol/specification) - Technical specification of the protocol
+- [MCP Community](https://github.com/modelcontextprotocol/community) - Get help and connect with other MCP developers
+
+## 🚀 Tutorial Overview
+
+This tutorial will guide you through creating a simple Model Context Protocol (MCP) server using Python 3.12. MCP is a standardized way to supply context to large language models (LLMs), allowing you to build servers that expose data (resources), functionality (tools), and interaction templates (prompts) to LLM applications in a secure and modular fashion.
+
+### What You'll Learn
+
+- How to set up an MCP server with Python 3.12
+- How to define and expose tools for LLMs to use
+- How to create and manage prompts and resources
+- How to test and interact with your MCP server
+
+### Use Cases
+
+- Building custom LLM-powered applications
+- Creating modular AI assistants
+- Developing secure interfaces between LLMs and your data/systems
+
+## Introduction to MCP
+
+The Model Context Protocol (MCP) standardizes the interface between applications and LLMs, allowing you to separate the concerns of providing context, executing code, and managing user interactions. The MCP Python SDK implements the full MCP specification, enabling you to:
+- **Expose Resources:** Deliver data to LLMs (similar to GET endpoints)
+- **Define Tools:** Provide functionality that performs actions or computations (like POST endpoints)
+- **Create Prompts:** Offer reusable, templated interactions
+
+## MCP Primitives
 
 Every MCP server can implement three core primitives. These define **who controls** the invocation and **what role** each primitive plays:
 
@@ -49,7 +88,7 @@ This tutorial will guide you through creating a simple MCP server using the MCP 
 ## Prerequisites
 
 Before you begin, ensure you have the following installed:
-- **Python 3.7+** (preferably 3.11 or higher)
+- **Python 3.12+** (preferably 3.12 or higher)
 - **pip** – the Python package installer
 - **Node.js 18.x** 
 
@@ -82,157 +121,138 @@ cd mcp-server
 # Ensure Python 3.12 is available to uv
 uv python install 3.12
 
-# Pin the project to Python 3.12 (optional but recommended)
-uv python pin 3.12
 
-# Install dependencies from pyproject/uv.lock
-uv sync
+- **Python 3.12+** (required)
 
-# Run the client (which will start the stdio server under the hood)
-uv run python client.py
-```
+  ```bash
+  # Install Python 3.12 using Homebrew
+  brew install python@3.12
+  ```
 
-Notes:
-- The file `mcp-server/pyproject.toml` now requires `>=3.12`.
-- The file `mcp-server/.python-version` is set to `3.12` for local tooling.
-- Root `requirements.txt` aligns with `mcp[cli]>=1.13.1`. If you standardize on `uv`, you can ignore `requirements.txt`.
+- **uv** (Python package manager and resolver)
 
-##   Setting Up Your Environment 
+  ```bash
+  curl -sSf https://astral.sh/uv/install.sh | sh
+  ```
 
-This section details how to set up your development environment on Ubuntu 22.04 using Python 3.11, ensuring you have the correct Python version and the MCP Python SDK installed.
+- **Node.js 18.x** (for the MCP Inspector UI)
 
-**Option 1: Manual Installation**
+  ```bash
+  # Install Node.js 18 using Homebrew
+  brew install node@18
+  ```
 
-If you prefer a step-by-step approach, follow these instructions:
+### Installation
 
-1.  **Add the `deadsnakes` PPA:** This repository provides more recent Python versions for Ubuntu.
+1. **Set up the project environment**:
 
-    ```bash
-    sudo add-apt-repository ppa:deadsnakes/ppa -y
-    ```
+   ```bash
+   # Navigate to the project directory
+   cd Simple-MCP-Server-with-Python/mcp-server
+   
+   # Ensure Python 3.12 is available to uv
+   uv python install 3.12
+   
+   # Pin the project to Python 3.12
+   uv python pin 3.12
+   
+   # Install dependencies from pyproject/uv.lock
+   uv sync
+   ```
 
-2.  **Update package lists:**
+2. **Verify the installation**:
 
-    ```bash
-    sudo apt update
-    ```
+   ```bash
+   mcp --help  # Check if MCP is installed and view available commands
+   ```
 
-3.  **Install Python 3.11 and essential tools:**
+### Development Tools
 
-    ```bash
-    sudo apt install -y python3.11 python3.11-venv python3.11-distutils python3-apt
-    ```
-
-    * `python3.11`: The Python 3.11 interpreter.
-    * `python3.11-venv`: The virtual environment module for Python 3.11.
-    * `python3.11-distutils`: Essential tools for building and installing Python packages.
-    * `python3-apt`: A Python interface to the APT package management system (helps resolve potential dependency issues).
-
-4.  **Set Python 3.11 as the default `python3` (optional but recommended):** This simplifies using Python 3.11 without needing to specify `python3.11` every time.
-
-    ```bash
-    sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 1
-    sudo update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.11 2
-    sudo update-alternatives --config python3
-    ```
-
-    You will be prompted to select the default Python 3 version. Choose Python 3.11.
-
-5.  **Install `pip` for Python 3.11:** `pip` is the package installer for Python.
-
-    ```bash
-    curl -sS https://bootstrap.pypa.io/get-pip.py | sudo python3.11
-    ```
-
-6.  **Verify Python and pip versions:**
-
-    ```bash
-    python3 --version
-    python3 -m pip --version
-    ```
-
-    Confirm that the output shows Python 3.11 and a recent version of pip.
-
-8.  Setting up NodeSource for Node.js 18.x…
+For development, you'll want to install these essential Python tools:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+pip install ipykernel black flake8
 ```
-Installing Node.js (with npm & npx)…"
+
+
+- **ipykernel**: For Jupyter notebook support
+- **black**: Code formatter for consistent Python code style
+- **flake8**: Linter to ensure code quality
+
+### Verify Your Installation on macOS
+
+After installation, verify everything is working correctly on your macOS system:
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y nodejs
+python --version  # Should show Python 3.12.x
+mcp --help       # Should show MCP command help if installed
 ```
 
-9.  **Create and activate a virtual environment:** Using a virtual environment isolates your project's dependencies.
+### Running the MCP Server
 
-    ```bash
-    python3 -m venv .venv
-    source .venv/bin/activate
-    ```
+#### Development Mode (Recommended)
 
-    A `.venv` directory will be created in your project, and your terminal prompt will change to `(.venv)`, indicating that the environment is active.
+For development with authentication disabled (easier testing):
 
-2.  **Upgrade `pip` within the virtual environment:**
+```bash
+# From the mcp-server directory
+DANGEROUSLY_OMIT_AUTH=true mcp dev server.py
+```
 
-    ```bash
-    pip install --upgrade pip
-    ```
+Or use the included script:
 
-3.  **Install the MCP Python SDK:** Create a file named `requirements.txt` in your project directory with the following content:
+```bash
+# Make the script executable if you haven't already
+chmod +x start_dev_server.sh
 
-    ```
-    mcp[cli]
-    ```
+# Run the development server
+./start_dev_server.sh
+```
 
-    Then, install the SDK using pip:
+#### Production Mode
 
-    ```bash
-    pip install -r requirements.txt
-    ```
+For production use with authentication enabled:
 
-**Option 2: Using the `install.sh` Script**
+```bash
+# From the mcp-server directory
+mcp dev server.py
+```
 
-For a more automated setup, you can use the provided `install.sh` script.
+In both cases, this will:
 
-1.  **Save the script:** Ensure the script you provided earlier is saved as `install.sh` in your project directory.
+1. Start the MCP server
+2. Open the MCP Inspector in your default web browser
+3. Allow you to interact with your MCP tools and resources
 
-2.  **Make the script executable:** Open your terminal, navigate to your project directory, and run:
+The MCP Inspector will be available at `http://localhost:6274` where you can test your tools and resources.
 
-    ```bash
-    chmod +x install.sh
-    ```
+### Using the Demo Server in Claude Desktop App
 
-3.  **Run the script:** Execute the script:
+To use your MCP server directly in the Claude desktop app:
 
-    ```bash
-    bash install.sh
-    ```
+1. Install the server in Claude:
 
-    The `install.sh` script automates the manual installation steps:
+   ```bash
+   mcp install mcp-server/server.py
+   ```
 
-    * Adds the `deadsnakes` PPA and updates package lists.
-    * Installs Python 3.11 and necessary tools.
-    * Sets Python 3.11 as the default `python3`.
-    * Installs `pip` for Python 3.11.
-    * Creates and activates a virtual environment named `.venv`.
-    * Upgrades `pip` within the virtual environment.
-    * Install  Node.js: node v18.20.8
-    * Installs the MCP Python SDK from `requirements.txt` (if the file exists).
-![](assets/2025-04-18-09-52-18.png)
+2. Open the Claude desktop app
+
+3. Your server (named "Demo Server" by default) will be available in Claude's interface
+
+4. You can now use your MCP tools directly within your conversations with Claude
 
 **Important Notes:**
 
-* Regardless of the method you choose, make sure to activate the virtual environment (`source .venv/bin/activate`) every time you work on your project in a new terminal session. This ensures you are using the correct Python version and have access to the installed MCP SDK.
-* The `install.sh` script is designed for Ubuntu 22.04. If you are using a different operating system or distribution, you might need to adjust the script accordingly.
-* The `requirements.txt` file is crucial for managing your project's dependencies. Always keep it updated with the necessary packages.
+- Make sure to activate the virtual environment (`source .venv/bin/activate` on macOS/Linux or `.venv\Scripts\activate` on Windows) every time you work on your project in a new terminal session.
+- The `pyproject.toml` and `uv.lock` files are used to manage dependencies with `uv`. If you add new dependencies, update these files accordingly.
+- For development, the MCP Inspector provides a web interface to test your server's functionality at `http://localhost:6274`.
 
 With your environment set up, you're ready to create your MCP server!
 
 ---
 
-## Setting Up Your Project
+## 🛠️ Setting Up Your Project on macOS
 
 Create a new directory for your project and navigate into it. Then, create a file called `server.py` in the root of your project.
 
@@ -554,6 +574,73 @@ Result of add tool: meta=None content=[TextContent(type='text', text='7', annota
 ```
 
 This demonstrates how a Python client can connect to your server and invoke tools programmatically.
+
+## Running the MCP Inspector with Authentication (Recommended)
+When you run the Inspector via `mcp dev`, it launches a local web UI and a proxy. Your Python server continues to run over STDIO; the HTTP ports are only for the Inspector UI and proxy.
+
+- Inspector UI: `http://localhost:6274`
+- Proxy: `http://localhost:6277` (enforces session token)
+- Server transport: STDIO (not HTTP)
+
+### One‑liner
+From the `mcp-server/` directory:
+
+```bash
+./start_server.sh
+```
+
+What happens:
+- Frees busy Inspector ports (6274/6277)
+- Starts `mcp dev server.py` with auth enabled
+- Auto‑detects the printed “Session token:” and opens `http://localhost:6274?token=<TOKEN>` in your browser
+
+If your browser does not open automatically, copy the URL printed in your terminal and open it manually.
+
+### Important: Which token to use?
+- Use the long token printed by `mcp dev` (the Inspector token)
+- Do not use `MCP_SESSION_TOKEN` in the browser; that is for programmatic clients.
+
+### Disable auth (development only)
+For quick, unauthenticated testing:
+
+```bash
+./start_dev_server.sh
+```
+
+This sets `DANGEROUSLY_OMIT_AUTH=true` and starts `mcp dev server.py`.
+
+## Running Server and Client with the Same Token
+Sometimes you want a programmatic client and server to share a token (without Inspector).
+
+- Run the client (spawns server via STDIO with the same token):
+
+```bash
+./run_client.sh --token my-shared-token
+```
+
+- Or run the server directly with a token (no Inspector):
+
+```bash
+./run_server_env.sh --token my-shared-token
+```
+
+Both scripts will:
+- Unset `DANGEROUSLY_OMIT_AUTH`
+- Export `MCP_SESSION_TOKEN` to the given (or generated) value
+- Start the appropriate process
+
+## Troubleshooting Inspector Authentication
+
+- Ports in use (6274/6277):
+  ```bash
+  lsof -ti:6274,6277 | xargs kill -9
+  ```
+- Wrong token: Use the token printed by `mcp dev` (Inspector token), not `MCP_SESSION_TOKEN`.
+- Browser caching: Open a private/incognito window or hard refresh (`Cmd+Shift+R`).
+- Still blocked: Append the token to the URL, for example:
+  ```
+  http://localhost:6274?token=<PASTE_TOKEN_HERE>
+  ```
 
 ## Conclusion
 
